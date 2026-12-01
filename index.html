@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rastral · papel pautado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&family=Libre+Bodoni:wght@600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet, helpful music-stationery shop: generous, calm, practical.
+   IDEA: a block of manuscript paper on a blue desk, the old Henle-blue cover.
+   PICTURE: the live sheet itself, exactly as it will print.
+   COLOUR and TYPE: Henle blue ground, white paper, a pencil-yellow accent; Libre Bodoni (engraving) + Figtree.
+   LAYOUT: sheet left and large, settings card right; on phones the sheet sticks on top, settings below. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#21409a,#0c1430);--desk:light-dark(#1b3685,#0a1128);
+ --card:light-dark(#ffffff,#151d38);--ink:light-dark(#141a2b,#e8ebf4);--soft:light-dark(#5b6378,#9aa3bd);
+ --line:light-dark(#dfe3ec,#2a3555);--sel:light-dark(#21409a,#ffc933);--selInk:light-dark(#fff,#141a2b);
+ --chip:light-dark(#eef1f7,#1e2846);--acc:#ffc933;--accInk:#141a2b;--onbg:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;align-items:center;gap:16px;padding:14px max(3vw,16px);color:var(--onbg)}
+.brand{font:600 clamp(28px,4vw,40px)/1.05 "Libre Bodoni",Georgia,serif;letter-spacing:.01em;margin:0}
+.tag{margin:0;opacity:.85;font-size:15px;flex:1}
+.lang{position:relative;margin-left:auto}
+.lang button{background:none;border:0;padding:8px;cursor:pointer;border-radius:8px;display:flex}
+.lang button:focus-visible{outline:2px solid var(--acc)}
+.lang svg{width:34px;height:23px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.25);border-radius:2px}
+.lang .menu{position:absolute;right:0;top:100%;background:var(--card);border-radius:10px;padding:4px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:20}
+.lang.open .menu{display:block}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;align-items:start}
+.stage{position:sticky;top:0;height:calc(100vh - 70px);padding:12px max(3vw,16px) 18px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.pages{flex:1;display:flex;gap:18px;justify-content:center;align-items:center;min-height:0}
+.pg{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.2),0 14px 34px rgba(0,0,0,.35);flex:none;transition:width .2s,height .2s}
+.pg svg{display:block;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;color:var(--onbg)}
+.info{flex:1;font-size:14px;opacity:.9}
+.info b{color:var(--acc);font-weight:600}
+.dl{background:var(--acc);color:var(--accInk);border:0;border-radius:12px;font:700 17px Figtree,sans-serif;padding:0 22px;min-height:50px;cursor:pointer;box-shadow:0 3px 0 #c99a10}
+.dl:active{transform:translateY(2px);box-shadow:0 1px 0 #c99a10}
+.dl:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tip{font-size:13px;opacity:.75;width:100%;margin:0}
+.panel{background:var(--card);min-height:calc(100vh - 70px);padding:18px 20px 40px;border-radius:18px 0 0 0}
+.panel h2{font:600 22px/1.1 "Libre Bodoni",Georgia,serif;margin:22px 0 10px}
+.panel h2:first-child{margin-top:4px}
+.f{margin:0 0 14px}
+.f>label,.lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;margin-bottom:6px}
+.lab output,.f>label output{font-weight:400;color:var(--soft);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 14px Figtree,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chips button[aria-pressed=true]{background:var(--sel);color:var(--selInk)}
+.chips button:focus-visible,.tg input:focus-visible,input[type=text]:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.sw{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px rgba(128,128,128,.5)}
+input[type=range]{width:100%;accent-color:var(--sel);height:32px;margin:0}
+input[type=text]{width:100%;font:16px Figtree,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);margin-top:6px}
+.f>label.tg{justify-content:flex-start;font-weight:400;font-size:15px;margin:0}
+.tg{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--sel);flex:none}
+.sub{padding-left:30px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:44px;height:40px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font:700 20px Figtree;cursor:pointer}
+.step span{min-width:2.5em;text-align:center;font-weight:700;font-size:18px}
+.presets button{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+.warn{color:#d0342c;font-size:13px;font-weight:600}
+:root[data-theme=dark] .warn{color:#ff8a80}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:10px;font-weight:600;transition:transform .25s;z-index:30}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.foot{font-size:13px;color:var(--soft);margin-top:28px}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .stage{height:46vh;min-height:300px;z-index:5;box-shadow:0 6px 12px rgba(0,0,0,.25);padding-bottom:10px}
+ .panel{border-radius:18px 18px 0 0;min-height:0}
+ .tag{display:none}
+ .tip{display:none}
+ .info{font-size:13px}
+ .dl{min-height:44px;font-size:15px;padding:0 16px}
+}
+@media(prefers-reduced-motion:reduce){.pg,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1 class="brand">Rastral</h1>
+ <p class="tag" data-t="tag">Papel pautado gratis para imprimir. Sen anuncios, sen rexistro.</p>
+ <div class="lang" id="lang"></div>
+</header>
+<main class="app">
+ <section class="stage">
+  <div class="pages" id="pages"></div>
+  <div class="bar">
+   <div class="info" id="info"></div>
+   <button class="dl" id="dl" data-t="dl">Descargar PDF</button>
+   <p class="tip" data-t="tip">Imprime a «tamaño real» ou ao 100 %, sen axustar á páxina.</p>
+  </div>
+ </section>
+ <aside class="panel" id="panel"></aside>
+</main>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const T={
+gl:{dist:"Repartir",byN:"Por número",byG:"Por separación",sgap:"Separación entre pentagramas",ord:"ª",zone:"Zona libre",blank:"Branco",box:"Recadro",grid:"Cuadrícula",dots:"Puntos",lines:"Liñas",fpos:"Posición",top:"Arriba",bottom:"Abaixo",all:"Toda a folla",fpct:"Tamaño da zona",fgrid:"Separación",draw:"Debuxo + pauta",tag:"Papel pautado gratis para imprimir. Sen anuncios, sen rexistro.",dl:"Descargar PDF",tip:"Imprime a «tamaño real» ou ao 100 %, sen axustar á páxina.",pre:"Modelos rápidos",std:"Estándar 12",kids:"Iniciación",ex:"Exercicios",piano:"Piano",vp:"Voz e piano",gtr:"Guitarra + TAB",land:"Apaisada",sheet:"Folla",size:"Tamaño",orient:"Orientación",p:"Vertical",l:"Horizontal",pages:"Páxinas",duplex:"Dobre cara (encadernación alterna)",margin:"Marxe",gutter:"Marxe de encadernación",staves:"Pentagramas",type:"Tipo",solo:"Pentagrama solto",satb:"Coro SATB",tab:"Só tablatura",perc:"Percusión (1 liña)",custom:"Sistema personalizado",nst:"Pentagramas por sistema",cntS:"Pentagramas por columna",cntY:"Sistemas por columna",ssize:"Altura do pentagrama",thick:"Grosor das liñas",inner:"Separación dentro do sistema",cols:"Columnas",colgap:"Espazo entre columnas",more:"Detalles",clef:"Clave",none:"Sen",on:"Con clave",G:"Sol",F:"Fa",C:"Do",meas:"Compases por pentagrama",num:"Numerar (exercicios)",header:"Cabeceira con nome e data",title:"Título (opcional)",hall:"En todas as páxinas",pnum:"Número de páxina",ink:"Cor",k:"Negro",g:"Gris",lg:"Gris claro",b:"Azul",name:"Nome",date:"Data",sysW:"sistemas",gap:"Espazo entre pentagramas",fits:"Só caben {n}",moreP:"+ {n} páxinas iguais",sz:["pequeno","normal","grande","moi grande"],ok:"PDF listo",err:"Non se puido gardar",open:"Abre esta páxina nun navegador para descargar",foot:"Rastral · gratis e sen anuncios · by ancho"},
+es:{dist:"Repartir",byN:"Por número",byG:"Por separación",sgap:"Separación entre pentagramas",ord:"ª",zone:"Zona libre",blank:"En blanco",box:"Recuadro",grid:"Cuadrícula",dots:"Puntos",lines:"Líneas",fpos:"Posición",top:"Arriba",bottom:"Abajo",all:"Toda la hoja",fpct:"Tamaño de la zona",fgrid:"Separación",draw:"Dibujo + pauta",tag:"Papel pautado gratis para imprimir. Sin anuncios, sin registro.",dl:"Descargar PDF",tip:"Imprime a «tamaño real» o al 100 %, sin ajustar a la página.",pre:"Modelos rápidos",std:"Estándar 12",kids:"Iniciación",ex:"Ejercicios",piano:"Piano",vp:"Voz y piano",gtr:"Guitarra + TAB",land:"Apaisada",sheet:"Hoja",size:"Tamaño",orient:"Orientación",p:"Vertical",l:"Horizontal",pages:"Páginas",duplex:"Doble cara (encuadernación alterna)",margin:"Margen",gutter:"Margen de encuadernación",staves:"Pentagramas",type:"Tipo",solo:"Pentagrama suelto",satb:"Coro SATB",tab:"Solo tablatura",perc:"Percusión (1 línea)",custom:"Sistema personalizado",nst:"Pentagramas por sistema",cntS:"Pentagramas por columna",cntY:"Sistemas por columna",ssize:"Altura del pentagrama",thick:"Grosor de las líneas",inner:"Separación dentro del sistema",cols:"Columnas",colgap:"Espacio entre columnas",more:"Detalles",clef:"Clave",none:"Sin",on:"Con clave",G:"Sol",F:"Fa",C:"Do",meas:"Compases por pentagrama",num:"Numerar (ejercicios)",header:"Cabecera con nombre y fecha",title:"Título (opcional)",hall:"En todas las páginas",pnum:"Número de página",ink:"Color",k:"Negro",g:"Gris",lg:"Gris claro",b:"Azul",name:"Nombre",date:"Fecha",sysW:"sistemas",gap:"Espacio entre pentagramas",fits:"Solo caben {n}",moreP:"+ {n} páginas iguales",sz:["pequeño","normal","grande","muy grande"],ok:"PDF listo",err:"No se pudo guardar",open:"Abre esta página en un navegador para descargar",foot:"Rastral · gratis y sin anuncios · by ancho"},
+ca:{dist:"Repartir",byN:"Per nombre",byG:"Per separació",sgap:"Separació entre pentagrames",ord:"a",zone:"Zona lliure",blank:"En blanc",box:"Requadre",grid:"Quadrícula",dots:"Punts",lines:"Línies",fpos:"Posició",top:"A dalt",bottom:"A baix",all:"Tot el full",fpct:"Mida de la zona",fgrid:"Separació",draw:"Dibuix + pauta",tag:"Paper pautat gratuït per imprimir. Sense anuncis, sense registre.",dl:"Baixa el PDF",tip:"Imprimeix a «mida real» o al 100 %, sense ajustar a la pàgina.",pre:"Models ràpids",std:"Estàndard 12",kids:"Iniciació",ex:"Exercicis",piano:"Piano",vp:"Veu i piano",gtr:"Guitarra + TAB",land:"Apaïsada",sheet:"Full",size:"Mida",orient:"Orientació",p:"Vertical",l:"Horitzontal",pages:"Pàgines",duplex:"Doble cara (enquadernació alterna)",margin:"Marge",gutter:"Marge d'enquadernació",staves:"Pentagrames",type:"Tipus",solo:"Pentagrama solt",satb:"Cor SATB",tab:"Només tabulatura",perc:"Percussió (1 línia)",custom:"Sistema personalitzat",nst:"Pentagrames per sistema",cntS:"Pentagrames per columna",cntY:"Sistemes per columna",ssize:"Alçada del pentagrama",thick:"Gruix de les línies",inner:"Separació dins del sistema",cols:"Columnes",colgap:"Espai entre columnes",more:"Detalls",clef:"Clau",none:"Sense",on:"Amb clau",G:"Sol",F:"Fa",C:"Do",meas:"Compassos per pentagrama",num:"Numerar (exercicis)",header:"Capçalera amb nom i data",title:"Títol (opcional)",hall:"A totes les pàgines",pnum:"Número de pàgina",ink:"Color",k:"Negre",g:"Gris",lg:"Gris clar",b:"Blau",name:"Nom",date:"Data",sysW:"sistemes",gap:"Espai entre pentagrames",fits:"Només n'hi caben {n}",moreP:"+ {n} pàgines iguals",sz:["petit","normal","gran","molt gran"],ok:"PDF a punt",err:"No s'ha pogut desar",open:"Obre aquesta pàgina en un navegador per baixar-la",foot:"Rastral · gratuït i sense anuncis · by ancho"},
+eu:{dist:"Banatu",byN:"Kopuruaren arabera",byG:"Tartearen arabera",sgap:"Pentagramen arteko tartea",ord:".",zone:"Gune librea",blank:"Zuria",box:"Laukia",grid:"Koadrikula",dots:"Puntuak",lines:"Lerroak",fpos:"Kokapena",top:"Goian",bottom:"Behean",all:"Orri osoa",fpct:"Gunearen tamaina",fgrid:"Tartea",draw:"Marrazkia + pentagrama",tag:"Pentagrama-papera doan, inprimatzeko. Iragarkirik eta erregistrorik gabe.",dl:"Deskargatu PDFa",tip:"Inprimatu «benetako tamainan» edo % 100ean, orrialdera doitu gabe.",pre:"Eredu azkarrak",std:"Estandarra 12",kids:"Hasiberriak",ex:"Ariketak",piano:"Pianoa",vp:"Ahotsa eta pianoa",gtr:"Gitarra + TAB",land:"Horizontala",sheet:"Orria",size:"Tamaina",orient:"Orientazioa",p:"Bertikala",l:"Horizontala",pages:"Orrialdeak",duplex:"Bi aldeetatik (koadernatze txandakatua)",margin:"Marjina",gutter:"Koadernatze-marjina",staves:"Pentagramak",type:"Mota",solo:"Pentagrama soltea",satb:"SATB abesbatza",tab:"Tablatura soilik",perc:"Perkusioa (lerro 1)",custom:"Sistema pertsonalizatua",nst:"Pentagramak sistemako",cntS:"Pentagramak zutabeko",cntY:"Sistemak zutabeko",ssize:"Pentagramaren altuera",thick:"Lerroen lodiera",inner:"Tartea sistemaren barruan",cols:"Zutabeak",colgap:"Zutabeen arteko tartea",more:"Xehetasunak",clef:"Gakoa",none:"Gabe",on:"Gakoarekin",G:"Sol",F:"Fa",C:"Do",meas:"Konpasak pentagramako",num:"Zenbakitu (ariketak)",header:"Goiburua izen eta datarekin",title:"Izenburua (aukerakoa)",hall:"Orrialde guztietan",pnum:"Orrialde-zenbakia",ink:"Kolorea",k:"Beltza",g:"Grisa",lg:"Gris argia",b:"Urdina",name:"Izena",date:"Data",sysW:"sistema",gap:"Pentagramen arteko tartea",fits:"{n} bakarrik sartzen dira",moreP:"+ {n} orrialde berdin",sz:["txikia","normala","handia","oso handia"],ok:"PDFa prest",err:"Ezin izan da gorde",open:"Ireki orri hau nabigatzaile batean deskargatzeko",foot:"Rastral · doan eta iragarkirik gabe · by ancho"}};
+const FLAGS={
+gl:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><polygon points="0,0 5.5,0 30,16.3 30,20 24.5,20 0,3.7" fill="#0099d5"/></svg>',
+es:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>',
+ca:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fcdd09"/>'+[1,3,5,7].map(i=>`<rect y="${i*20/9}" width="30" height="${20/9}" fill="#da121a"/>`).join('')+'</svg>',
+eu:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#d52b1e"/><path d="M0 0L30 20M30 0L0 20" stroke="#009b48" stroke-width="3"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="2.6"/></svg>'};
+const PAPER={A4:[210,297],A3:[297,420],A5:[148,210],B5:[176,250],Carta:[215.9,279.4]};
+const INK={k:'#000000',g:'#555555',lg:'#9a9a9a',b:'#2b4c9e'};
+const FIXED=['piano','vp','satb','gtr','tab','perc'];
+const DEF={paper:'A4',orient:'p',pages:1,duplex:false,margin:12,gutter:0,type:'solo',nst:2,count:12,size:7,thick:0.2,inner:1.2,cols:1,colGap:10,clef:'none',meas:0,num:false,header:false,title:'',hall:false,pnum:false,ink:'k',fill:'none',fpos:'top',fpct:30,fgrid:5,dist:'n',sgap:15};
+const PRE={std:{},kids:{count:6,size:14,thick:.35,clef:'G',header:true},ex:{count:10,size:8,cols:2,clef:'G',meas:2,num:true,header:true},piano:{type:'piano',count:6,clef:'G',inner:1.3},vp:{type:'vp',count:4,size:6.5,clef:'G'},gtr:{type:'gtr',count:6,clef:'G'},land:{orient:'l',count:8,size:8},draw:{fill:'box',fpos:'top',fpct:40,count:4,size:12,thick:.3,clef:'G',header:true},grid:{fill:'grid',fpos:'all',fgrid:5},dots:{fill:'dots',fpos:'all',fgrid:5}};
+let S={...DEF,lang:'gl'};
+try{const v=JSON.parse(localStorage.getItem('rastral')||'null');if(v)S={...S,...v}}catch(e){}
+if(S.clef==='C')S.clef='C3';
+const t=k=>(T[S.lang]||T.gl)[k]??k;
+const mix=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-f)+255*f).toString(16).padStart(2,'0')).join('');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- glyphs (clefs, brace) rendered from Noto Music ---------- */
+const CH={G:'\u{1D11E}',F:'\u{1D122}',C:'\u{1D121}',brace:'\u{1D114}'};
+let fontsReady=false;const GC={};
+function glyph(key,col){
+ const id=key+col;if(id in GC)return GC[id];
+ if(key!=='TAB'&&!fontsReady)return null;
+ const c=document.createElement('canvas'),x=c.getContext('2d');let r=null;
+ if(key==='TAB'){c.width=150;c.height=540;x.fillStyle=col;x.font='bold 200px Helvetica,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';['T','A','B'].forEach((l,i)=>x.fillText(l,75,90+i*180));r={url:c.toDataURL('image/png'),ratio:150/540}}
+ else{const fs=600,font=fs+'px "Noto Music","Bravura","Segoe UI Symbol","Apple Symbols",serif';x.font=font;const m=x.measureText(CH[key]);
+  const l=m.actualBoundingBoxLeft||0,rr=m.actualBoundingBoxRight||0,a=m.actualBoundingBoxAscent||0,d=m.actualBoundingBoxDescent||0;
+  const w=Math.ceil(l+rr)+4,h=Math.ceil(a+d)+4;
+  if(w>10&&h>10){c.width=w;c.height=h;x.font=font;x.fillStyle=col;x.fillText(CH[key],l+2,a+2);r={url:c.toDataURL('image/png'),ratio:w/h}}}
+ return GC[id]=r;
+}
+
+/* ---------- layout: everything in mm ---------- */
+function sysDef(){
+ const u=S.clef==='none'?null:S.clef,on=!!u,G=on?'G':null,F=on?'F':null;
+ switch(S.type){
+  case'piano':return{st:[{k:5,c:G},{k:5,c:F}],g:[[0,1]],brace:[0,1]};
+  case'vp':return{st:[{k:5,c:G},{k:5,c:G},{k:5,c:F}],g:[[0],[1,2]],brace:[1,2]};
+  case'satb':return{st:[{k:5,c:G},{k:5,c:G},{k:5,c:G},{k:5,c:F}],g:[[0],[1],[2],[3]],bracket:[0,3]};
+  case'gtr':return{st:[{k:5,c:G},{k:6,c:on?'TAB':null}],g:[[0],[1]]};
+  case'tab':return{st:[{k:6,c:on?'TAB':null}],g:[[0]]};
+  case'perc':return{st:[{k:1,c:on?'P':null}],g:[[0]]};
+  case'custom':{const n=S.nst;return{st:Array.from({length:n},()=>({k:5,c:u})),g:Array.from({length:n},(_,i)=>[i]),bracket:[0,n-1]}}
+  default:return{st:[{k:5,c:u}],g:[[0]]};
+ }
+}
+function dims(){const[a,b]=PAPER[S.paper]||PAPER.A4;return S.orient==='l'?[b,a]:[a,b]}
+function layout(pi){
+ const[W,H]=dims(),ink=INK[S.ink]||'#000',it=[],s=S.size/4,lw=S.thick,bw=Math.max(lw*1.4,lw+.05);
+ let L=S.margin,R=S.margin,Tp=S.margin,B=S.margin;
+ if(S.gutter>0){if(S.duplex&&pi%2===1)R+=S.gutter;else L+=S.gutter}
+ const cw0=W-L-R;
+ const line=(x1,y1,x2,y2,w)=>it.push({t:'l',x1,y1,x2,y2,w});
+ const txt=(x,y,sz,s2,a,b)=>it.push({t:'x',x,y,sz,s:s2,a,b});
+ if(S.header&&(pi===0||S.hall)){
+  let y=Tp;
+  if(S.title.trim()){txt(L+cw0/2,y+5,5.5,S.title.trim(),'c',1);y+=9}
+  const fz=3.6,nl=t('name')+':',dl=t('date')+':',ew=s2=>s2.length*fz*.55+1.5;
+  txt(L,y+4,fz,nl,'l');line(L+ew(nl),y+4.6,L+cw0*.64,y+4.6,.2);
+  const dx=L+cw0*.69;txt(dx,y+4,fz,dl,'l');line(dx+ew(dl),y+4.6,L+cw0,y+4.6,.2);
+  Tp=y+12;
+ }
+ if(S.pnum){txt(W/2,H-B+1,3,(pi+1)+' / '+S.pages,'c');B+=6}
+ if(S.fill!=='none'){
+  let za,zb;const full=S.fpos==='all',fh=(H-B-Tp)*S.fpct/100;
+  if(full){za=Tp;zb=H-B}else if(S.fpos==='top'){za=Tp;zb=Tp+fh;Tp=zb+Math.max(6,2*s+2)}else{za=H-B-fh;zb=H-B;B+=fh+Math.max(6,2*s+2)}
+  const g=S.fgrid,zh=zb-za,soft=mix(ink,.5),nx=Math.floor(cw0/g+1e-6),ny=Math.floor(zh/g+1e-6),ox=L+(cw0-nx*g)/2,oy=za+(zh-ny*g)/2;
+  if(S.fill==='box'){[[L,za,L+cw0,za],[L,zb,L+cw0,zb],[L,za,L,zb],[L+cw0,za,L+cw0,zb]].forEach(q=>line(...q,lw))}
+  else if(S.fill==='grid'){for(let i=0;i<=nx;i++)it.push({t:'l',x1:ox+i*g,y1:oy,x2:ox+i*g,y2:oy+ny*g,w:.15,col:soft});for(let j=0;j<=ny;j++)it.push({t:'l',x1:ox,y1:oy+j*g,x2:ox+nx*g,y2:oy+j*g,w:.15,col:soft})}
+  else if(S.fill==='dots'){const r=Math.min(.45,Math.max(.22,g*.05)),dc=mix(ink,.3);for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++)it.push({t:'c',x:ox+i*g,y:oy+j*g,r,col:dc})}
+  else if(S.fill==='lines'){for(let y=za+g;y<=zb+1e-6;y+=g)it.push({t:'l',x1:L,y1:y,x2:L+cw0,y2:y,w:.2,col:mix(ink,.35)})}
+  if(full)return{W,H,it,ink,info:{N:0,maxFit:1,gap:0}};
+ }
+ const sd=sysDef(),ts=1.4*s;
+ const hk=k=>k===5?4*s:k===6?5*ts:0;
+ const ig=S.inner*S.size;
+ const Hs=sd.st.reduce((a,o)=>a+hk(o.k),0)+(sd.st.length-1)*ig;
+ const ch=H-Tp-B,minGap=Math.max(3,S.size*.7);
+ const maxFit=Math.max(1,Math.floor((ch+minGap)/(Hs+minGap)));
+ const byG=S.dist==='g';
+ const N=byG?Math.max(1,Math.floor((ch+S.sgap)/(Hs+S.sgap)+1e-6)):Math.min(S.count,maxFit);
+ const gap=byG?S.sgap:N>1?(ch-N*Hs)/(N-1):0;
+ const cols=S.cols,colW=(cw0-(cols-1)*S.colGap)/cols;
+ const anyClef=sd.st.some(o=>o.c);
+ const deco=sd.brace?1.3*s+.6*s:sd.bracket?1.5*s:0;
+ for(let c=0;c<cols;c++)for(let i=0;i<N;i++){
+  const x=L+c*(colW+S.colGap),y=Tp+i*(Hs+gap),x2=x+colW;
+  const tops=[];let yy=y;sd.st.forEach(o=>{tops.push(yy);yy+=hk(o.k)+ig});
+  const ext=j=>{const o=sd.st[j],tp=tops[j];return o.k===1?[tp-s,tp+s]:[tp,tp+hk(o.k)]};
+  sd.st.forEach((o,j)=>{const tp=tops[j];
+   if(o.k===1)line(x,tp,x2,tp,lw);else{const sp=o.k===6?ts:s;for(let q=0;q<o.k;q++)line(x,tp+q*sp,x2,tp+q*sp,lw)}
+   if(o.c==='G')it.push({t:'g',key:'G',x:x+.5*s,y:tp-1.392*s,h:7.024*s});
+   else if(o.c==='F')it.push({t:'g',key:'F',x:x+.5*s,y:tp-.024*s,h:3.524*s});
+   else if(o.c&&o.c[0]==='C'){const ln=+(o.c[1]||3);it.push({t:'g',key:'C',x:x+.5*s,y:tp+(5-ln)*s-2.024*s,h:4.048*s})}
+   else if(o.c==='TAB')it.push({t:'g',key:'TAB',x:x+.7*s,y:tp+.5*ts,h:4*ts});
+   else if(o.c==='P'){it.push({t:'r',x:x+1.2*s,y:tp-s,w:.45*s,h:2*s});it.push({t:'r',x:x+2*s,y:tp-s,w:.45*s,h:2*s})}
+  });
+  const n=sd.st.length,top=ext(0)[0],bot=ext(n-1)[1];
+  if(n>1)line(x,top,x,bot,bw);
+  if(S.meas>0){const sx=anyClef?x+4*s:x;
+   sd.g.forEach(g=>{const a=ext(g[0])[0],b=ext(g[g.length-1])[1];for(let m=1;m<=S.meas;m++){const bx=sx+(x2-sx)*m/S.meas;line(bx,a,bx,b,bw)}})}
+  if(sd.brace){const a=ext(sd.brace[0])[0],b=ext(sd.brace[1])[1],w=Math.max(1.1*s,Math.min(2.2*s,(b-a)*.1));it.push({t:'g',key:'brace',x:x-.35*s-w,y:a,h:b-a,w,fb:{x:x-.35*s-.45*s,w:.45*s}})}
+  if(sd.bracket){const a=top-.3*s,b=bot+.3*s,bx=x-.55*s-.55*s;it.push({t:'r',x:bx,y:a,w:.55*s,h:b-a});line(bx,a,bx+1.4*s,a-.8*s,Math.max(lw*2,.3));line(bx,b,bx+1.4*s,b+.8*s,Math.max(lw*2,.3))}
+  if(S.num){const fz=Math.min(5,Math.max(2.6,S.size*.42)),ny=ext(0);txt(x-deco-1.4,(ny[0]+ny[1])/2+fz*.36,fz,(c*N+i+1)+'.','r',1)}
+ }
+ return{W,H,it,ink,info:{N,maxFit,gap,Hs}};
+}
+
+/* ---------- renderers ---------- */
+function svg(lay){
+ const{W,H,it,ink}=lay;let o=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#fff"/><g stroke="${ink}" fill="${ink}">`;
+ for(const e of it){
+  if(e.t==='l')o+=`<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke-width="${e.w}"${e.col?` stroke="${e.col}"`:''}/>`;
+  else if(e.t==='c')o+=`<circle cx="${e.x}" cy="${e.y}" r="${e.r}" fill="${e.col}" stroke="none"/>`;
+  else if(e.t==='r')o+=`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" stroke="none"/>`;
+  else if(e.t==='x')o+=`<text x="${e.x}" y="${e.y}" font-size="${e.sz}" stroke="none" font-family="Helvetica,Arial,sans-serif" font-weight="${e.b?700:400}" text-anchor="${e.a==='c'?'middle':e.a==='r'?'end':'start'}">${esc(e.s)}</text>`;
+  else if(e.t==='g'){const g=glyph(e.key,ink);if(g){const w=e.w||e.h*g.ratio;o+=`<image href="${g.url}" x="${e.x}" y="${e.y}" width="${w}" height="${e.h}" preserveAspectRatio="none"/>`}else if(e.fb)o+=`<rect x="${e.fb.x}" y="${e.y}" width="${e.fb.w}" height="${e.h}" stroke="none"/>`}
+ }
+ return o+'</g></svg>';
+}
+function pdf(){
+ const{jsPDF}=window.jspdf;const[W,H]=dims();const o=W>H?'l':'p';
+ const doc=new jsPDF({orientation:o,unit:'mm',format:[W,H],compress:true});
+ for(let p=0;p<S.pages;p++){
+  if(p)doc.addPage([W,H],o);
+  const lay=layout(p),hx=lay.ink,r=parseInt(hx.slice(1,3),16),g=parseInt(hx.slice(3,5),16),b=parseInt(hx.slice(5,7),16);
+  doc.setTextColor(r,g,b);let cur='';const C=h=>{if(h!==cur){cur=h;const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));doc.setDrawColor(...a);doc.setFillColor(...a)}};
+  for(const e of lay.it){
+   if(e.t==='l'){C(e.col||hx);doc.setLineWidth(e.w);doc.line(e.x1,e.y1,e.x2,e.y2)}
+   else if(e.t==='c'){C(e.col);doc.circle(e.x,e.y,e.r,'F')}
+   else if(e.t==='r'){C(hx);doc.rect(e.x,e.y,e.w,e.h,'F')}
+   else if(e.t==='x'){doc.setFont('helvetica',e.b?'bold':'normal');doc.setFontSize(e.sz/0.3528);doc.text(e.s,e.x,e.y,{align:e.a==='c'?'center':e.a==='r'?'right':'left'})}
+   else if(e.t==='g'){const gl=glyph(e.key,hx);if(gl)doc.addImage(gl.url,'PNG',e.x,e.y,e.w||e.h*gl.ratio,e.h,e.key+hx);else if(e.fb){C(hx);doc.rect(e.fb.x,e.y,e.fb.w,e.h,'F')}}
+  }
+ }
+ return doc.output('blob');
+}
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+function chips(key,opts,lab){return`<div class="chips" role="group">${opts.map(([v,l,ex])=>`<button data-k="${key}" data-v="${v}" aria-pressed="${String(S[key])===String(v)}">${ex||''}${esc(l)}</button>`).join('')}</div>`}
+function rng(key,min,max,step,lab,fmt){return`<div class="f"><label for="r_${key}">${esc(lab)}<output id="o_${key}">${fmt(S[key])}</output></label><input type="range" id="r_${key}" data-r="${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}"></div>`}
+function tg(key,lab,cls=''){return`<label class="tg ${cls}"><input type="checkbox" data-c="${key}" ${S[key]?'checked':''}>${esc(lab)}</label>`}
+const szName=v=>t('sz')[v<6?0:v<8.5?1:v<12?2:3];
+const FMT={count:v=>v,size:v=>`${(+v).toFixed(1).replace('.0','')} mm · ${szName(v)}`,thick:v=>`${(+v).toFixed(2)} mm`,inner:v=>`${(+v).toFixed(1)} ×`,margin:v=>`${v} mm`,gutter:v=>`${v} mm`,colGap:v=>`${v} mm`,meas:v=>+v?v:t('none'),nst:v=>v,fpct:v=>v+' %',sgap:v=>v+' mm',fgrid:v=>`${(+v).toFixed(1).replace('.0','')} mm`};
+function panel(){
+ const noSt=S.fill!=='none'&&S.fpos==='all';
+ const sys=S.type!=='solo'&&S.type!=='perc'&&S.type!=='tab',fixed=FIXED.includes(S.type);
+ const clefOpts=fixed?[['none',t('none')],['G',t('on')]]:[['none',t('none')],['G',t('G')],['F',t('F')],...[1,2,3,4,5].map(n=>['C'+n,t('C')+' '+n+t('ord')])];
+ $('panel').innerHTML=`
+ <h2>${t('pre')}</h2>
+ <div class="chips presets">${Object.keys(PRE).map(k=>`<button data-p="${k}">${esc(t(k))}</button>`).join('')}</div>
+ <h2>${t('sheet')}</h2>
+ <div class="f"><div class="lab">${t('size')}</div>${chips('paper',Object.keys(PAPER).map(k=>[k,k]))}</div>
+ <div class="f"><div class="lab">${t('orient')}</div>${chips('orient',[['p',t('p')],['l',t('l')]])}</div>
+ <div class="f"><div class="lab">${t('pages')}</div><div class="step"><button data-step="-1" aria-label="−">−</button><span id="pgn">${S.pages}</span><button data-step="1" aria-label="+">+</button></div></div>
+ <div class="f">${tg('duplex',t('duplex'))}</div>
+ ${rng('margin',5,30,1,t('margin'),FMT.margin)}
+ ${rng('gutter',0,20,1,t('gutter'),FMT.gutter)}
+ <h2>${t('zone')}</h2>
+ <div class="f">${chips('fill',[['none',t('none')],['blank',t('blank')],['box',t('box')],['grid',t('grid')],['dots',t('dots')],['lines',t('lines')]])}</div>
+ ${S.fill!=='none'?`<div class="f"><div class="lab">${t('fpos')}</div>${chips('fpos',[['top',t('top')],['bottom',t('bottom')],['all',t('all')]])}</div>
+ ${S.fpos!=='all'?rng('fpct',10,90,5,t('fpct'),FMT.fpct):''}
+ ${['grid','dots','lines'].includes(S.fill)?rng('fgrid',3,15,.5,t('fgrid'),FMT.fgrid):''}`:''}
+ ${noSt?'':`<h2>${t('staves')}</h2>
+ <div class="f"><div class="lab">${t('type')}</div>${chips('type',[['solo',t('solo')],['piano',t('piano')],['vp',t('vp')],['satb',t('satb')],['gtr',t('gtr')],['tab',t('tab')],['perc',t('perc')],['custom',t('custom')]])}</div>
+ ${S.type==='custom'?rng('nst',2,6,1,t('nst'),FMT.nst):''}
+ <div class="f"><div class="lab">${t('dist')}</div>${chips('dist',[['n',t('byN')],['g',t('byG')]])}</div>
+ ${S.dist==='g'?rng('sgap',2,80,1,t('sgap'),FMT.sgap):rng('count',1,30,1,sys?t('cntY'):t('cntS'),FMT.count)}
+ <div class="warn" id="warn"></div>
+ ${rng('size',4,20,.5,t('ssize'),FMT.size)}
+ ${rng('thick',.1,.8,.05,t('thick'),FMT.thick)}
+ ${sys?rng('inner',.6,3,.1,t('inner'),FMT.inner):''}
+ <div class="f"><div class="lab">${t('cols')}</div>${chips('cols',[[1,'1'],[2,'2'],[3,'3']])}</div>
+ ${S.cols>1?rng('colGap',4,30,1,t('colgap'),FMT.colGap):''}
+ <h2>${t('more')}</h2>
+ <div class="f"><div class="lab">${t('clef')}</div>${chips('clef',clefOpts)}</div>
+ ${rng('meas',0,8,1,t('meas'),FMT.meas)}`}
+ ${noSt?`<h2>${t('more')}</h2>`:''}
+ <div class="f">${tg('num',t('num'))}${tg('header',t('header'))}
+ ${S.header?`<div class="sub"><input type="text" id="title" placeholder="${esc(t('title'))}" value="${esc(S.title)}" maxlength="80">${S.pages>1?tg('hall',t('hall')):''}</div>`:''}
+ ${tg('pnum',t('pnum'))}</div>
+ <div class="f"><div class="lab">${t('ink')}</div>${chips('ink',Object.keys(INK).map(k=>[k,t(k),`<span class="sw" style="background:${INK[k]}"></span>`]))}</div>
+ <p class="foot">${esc(t('foot'))}</p>`;
+}
+function texts(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))}
+function langUI(){const o=Object.keys(FLAGS).filter(k=>k!==S.lang);$('lang').innerHTML=`<button id="lb" aria-haspopup="true" aria-label="${S.lang}">${FLAGS[S.lang]}</button><div class="menu">${o.map(k=>`<button data-l="${k}" aria-label="${k}">${FLAGS[k]}</button>`).join('')}</div>`}
+let shown=1;
+function render(){
+ const lay=layout(0),i=lay.info;shown=Math.min(S.pages,2);
+ let h=`<div class="pg">${svg(lay)}</div>`;if(shown>1)h+=`<div class="pg">${svg(layout(1))}</div>`;
+ $('pages').innerHTML=h;fit();
+ const[W,H]=dims();
+ $('info').innerHTML=i.N===0?`${esc(S.paper)} · ${W}×${H} mm · <b>${esc(t(S.fill))}</b>${['grid','dots','lines'].includes(S.fill)?` · <b>${S.fgrid} mm</b>`:''}`:`${esc(S.paper)} · ${W}×${H} mm · <b>${i.N*S.cols}</b> ${esc(sysDef().st.length>1?t('sysW'):t('staves').toLowerCase())}${i.N>1?` · ${esc(t('gap'))}: <b>${i.gap.toFixed(1)} mm</b>`:''}${S.pages>2?` · ${esc(t('moreP').replace('{n}',S.pages-2))}`:''}`;
+ const w=$('warn');if(w)w.textContent=S.dist!=='g'&&S.count>i.maxFit?t('fits').replace('{n}',i.maxFit):'';
+ try{localStorage.setItem('rastral',JSON.stringify(S))}catch(e){}
+}
+function fit(){const b=$('pages'),[W,H]=dims(),bw=b.clientWidth,bh=b.clientHeight;if(!bw||!bh)return;
+ const n=shown,g=18,ph=Math.min(bh,(bw-g*(n-1))/n*H/W),pw=ph*W/H;
+ b.querySelectorAll('.pg').forEach(p=>{p.style.width=pw+'px';p.style.height=ph+'px'})}
+const ro=new ResizeObserver(fit);ro.observe($('pages'));
+function all(){texts();langUI();panel();render()}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');const lg=$('lang');
+ if(!b){lg.classList.remove('open');return}
+ if(b.id==='lb'){lg.classList.toggle('open');return}
+ lg.classList.remove('open');
+ if(b.dataset.l){S.lang=b.dataset.l;all();return}
+ if(b.dataset.p){S={...DEF,...PRE[b.dataset.p],lang:S.lang};panel();render();return}
+ if(b.dataset.step){S.pages=Math.max(1,Math.min(20,S.pages+ +b.dataset.step));panel();render();return}
+ if(b.dataset.k){const k=b.dataset.k;let v=b.dataset.v;if(k==='cols')v=+v;
+  if(k==='type'){if(FIXED.includes(v)&&S.clef!=='none')S.clef='G';
+   if(['piano','vp','satb','gtr','custom'].includes(v)&&!['piano','vp','satb','gtr','custom'].includes(S.type))S.count=Math.min(S.count,v==='piano'||v==='gtr'?6:4)}
+  if(k==='fill'){if(v==='lines'&&S.fgrid<7)S.fgrid=8;else if((v==='grid'||v==='dots')&&S.fgrid>=8)S.fgrid=5}
+  S[k]=v;panel();render()}
+});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.r){const k=el.dataset.r;S[k]=+el.value;const o=$('o_'+k);if(o)o.textContent=FMT[k](S[k]);render()}
+ else if(el.id==='title'){S.title=el.value;render()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.c){S[el.dataset.c]=el.checked;panel();render()}});
+
+let DL=null;
+try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+let tt;function toast(m){const x=$('toast');x.textContent=m;x.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>x.classList.remove('on'),2600)}
+$('dl').addEventListener('click',async()=>{
+ if(!window.jspdf){toast(t('err'));return}
+ const blob=pdf(),[W,H]=dims(),name=`pentagramas-${S.paper}-${S.type}-${S.pages}.pdf`;
+ if(DL){try{await DL.save({filename:name,data:blob});toast(t('ok'))}catch(err){if(err&&err.code==='declined')return;toast(err&&err.code==='host_unavailable'?t('open'):t('err'))}return}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(t('ok'));
+});
+
+all();
+const fl=()=>{fontsReady=true;for(const k in GC)delete GC[k];render()};
+if(document.fonts&&document.fonts.load){Promise.race([document.fonts.load('100px "Noto Music"','\u{1D11E}\u{1D122}\u{1D121}\u{1D114}'),new Promise(r=>setTimeout(r,4000))]).then(fl,fl)}else fl();
+}
+</script>
+</body>
+</html>
