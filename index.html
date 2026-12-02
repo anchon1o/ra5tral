@@ -40,6 +40,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system
 .info{flex:1;font-size:14px;opacity:.9}
 .info b{color:var(--acc);font-weight:600}
 .dl{background:var(--acc);color:var(--accInk);border:0;border-radius:12px;font:700 17px Figtree,sans-serif;padding:0 22px;min-height:50px;cursor:pointer;box-shadow:0 3px 0 #c99a10}
+.dlw{display:flex;align-items:center;gap:8px}
+.fmw{position:relative}
+.more{background:transparent;color:var(--onbg);border:1.5px solid rgba(255,255,255,.55);border-radius:12px;min-height:44px;padding:0 12px;font:600 14px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.more:focus-visible{outline:2px solid var(--acc)}
+.fm{position:absolute;right:0;bottom:calc(100% + 8px);width:min(300px,86vw);background:var(--card);color:var(--ink);border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;z-index:25}
+.fm.open{display:block}
+.fm button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:10px 12px;color:inherit;cursor:pointer;font:15px Figtree,sans-serif}
+.fm button:hover,.fm button:focus-visible{background:var(--chip);outline:none}
+.fm small{display:block;color:var(--soft);font-size:13px;line-height:1.35;margin-top:2px}
+@media(max-width:860px){.fm{bottom:auto;top:calc(100% + 8px)}}
 .dl:active{transform:translateY(2px);box-shadow:0 1px 0 #c99a10}
 .dl:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tip{font-size:13px;opacity:.75;width:100%;margin:0}
@@ -92,7 +102,9 @@ input[type=text]{width:100%;font:16px Figtree,sans-serif;padding:10px 12px;borde
   <div class="pages" id="pages"></div>
   <div class="bar">
    <div class="info" id="info"></div>
-   <button class="dl" id="dl" data-t="dl">Descargar PDF</button>
+   <div class="dlw"><button class="dl" id="dl" data-t="dl">Descargar PDF</button>
+    <div class="fmw"><button class="more" id="more" aria-haspopup="true"><span data-t="fmts">Outros formatos</span> ▾</button>
+     <div class="fm" id="fm"><button data-x="odt"><b data-t="odt">Texto editable (ODT)</b><small data-t="hodt"></small></button><button data-x="docx"><b>Word (DOCX)</b><small data-t="hodt"></small></button><button data-x="mxl"><b data-t="mxl">Partitura (MusicXML)</b><small data-t="hmxl"></small></button></div></div></div>
    <p class="tip" data-t="tip">Imprime a «tamaño real» ou ao 100 %, sen axustar á páxina.</p>
   </div>
  </section>
@@ -100,13 +112,14 @@ input[type=text]{width:100%;font:16px Figtree,sans-serif;padding:10px 12px;borde
 </main>
 <div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 {
 const T={
-gl:{dist:"Repartir",byN:"Por número",byG:"Por separación",sgap:"Separación entre pentagramas",ord:"ª",zone:"Zona libre",blank:"Branco",box:"Recadro",grid:"Cuadrícula",dots:"Puntos",lines:"Liñas",fpos:"Posición",top:"Arriba",bottom:"Abaixo",all:"Toda a folla",fpct:"Tamaño da zona",fgrid:"Separación",draw:"Debuxo + pauta",tag:"Papel pautado gratis para imprimir. Sen anuncios, sen rexistro.",dl:"Descargar PDF",tip:"Imprime a «tamaño real» ou ao 100 %, sen axustar á páxina.",pre:"Modelos rápidos",std:"Estándar 12",kids:"Iniciación",ex:"Exercicios",piano:"Piano",vp:"Voz e piano",gtr:"Guitarra + TAB",land:"Apaisada",sheet:"Folla",size:"Tamaño",orient:"Orientación",p:"Vertical",l:"Horizontal",pages:"Páxinas",duplex:"Dobre cara (encadernación alterna)",margin:"Marxe",gutter:"Marxe de encadernación",staves:"Pentagramas",type:"Tipo",solo:"Pentagrama solto",satb:"Coro SATB",tab:"Só tablatura",perc:"Percusión (1 liña)",custom:"Sistema personalizado",nst:"Pentagramas por sistema",cntS:"Pentagramas por columna",cntY:"Sistemas por columna",ssize:"Altura do pentagrama",thick:"Grosor das liñas",inner:"Separación dentro do sistema",cols:"Columnas",colgap:"Espazo entre columnas",more:"Detalles",clef:"Clave",none:"Sen",on:"Con clave",G:"Sol",F:"Fa",C:"Do",meas:"Compases por pentagrama",num:"Numerar (exercicios)",header:"Cabeceira con nome e data",title:"Título (opcional)",hall:"En todas as páxinas",pnum:"Número de páxina",ink:"Cor",k:"Negro",g:"Gris",lg:"Gris claro",b:"Azul",name:"Nome",date:"Data",sysW:"sistemas",gap:"Espazo entre pentagramas",fits:"Só caben {n}",moreP:"+ {n} páxinas iguais",sz:["pequeno","normal","grande","moi grande"],ok:"PDF listo",err:"Non se puido gardar",open:"Abre esta páxina nun navegador para descargar",foot:"Rastral · gratis e sen anuncios · by ancho"},
-es:{dist:"Repartir",byN:"Por número",byG:"Por separación",sgap:"Separación entre pentagramas",ord:"ª",zone:"Zona libre",blank:"En blanco",box:"Recuadro",grid:"Cuadrícula",dots:"Puntos",lines:"Líneas",fpos:"Posición",top:"Arriba",bottom:"Abajo",all:"Toda la hoja",fpct:"Tamaño de la zona",fgrid:"Separación",draw:"Dibujo + pauta",tag:"Papel pautado gratis para imprimir. Sin anuncios, sin registro.",dl:"Descargar PDF",tip:"Imprime a «tamaño real» o al 100 %, sin ajustar a la página.",pre:"Modelos rápidos",std:"Estándar 12",kids:"Iniciación",ex:"Ejercicios",piano:"Piano",vp:"Voz y piano",gtr:"Guitarra + TAB",land:"Apaisada",sheet:"Hoja",size:"Tamaño",orient:"Orientación",p:"Vertical",l:"Horizontal",pages:"Páginas",duplex:"Doble cara (encuadernación alterna)",margin:"Margen",gutter:"Margen de encuadernación",staves:"Pentagramas",type:"Tipo",solo:"Pentagrama suelto",satb:"Coro SATB",tab:"Solo tablatura",perc:"Percusión (1 línea)",custom:"Sistema personalizado",nst:"Pentagramas por sistema",cntS:"Pentagramas por columna",cntY:"Sistemas por columna",ssize:"Altura del pentagrama",thick:"Grosor de las líneas",inner:"Separación dentro del sistema",cols:"Columnas",colgap:"Espacio entre columnas",more:"Detalles",clef:"Clave",none:"Sin",on:"Con clave",G:"Sol",F:"Fa",C:"Do",meas:"Compases por pentagrama",num:"Numerar (ejercicios)",header:"Cabecera con nombre y fecha",title:"Título (opcional)",hall:"En todas las páginas",pnum:"Número de página",ink:"Color",k:"Negro",g:"Gris",lg:"Gris claro",b:"Azul",name:"Nombre",date:"Fecha",sysW:"sistemas",gap:"Espacio entre pentagramas",fits:"Solo caben {n}",moreP:"+ {n} páginas iguales",sz:["pequeño","normal","grande","muy grande"],ok:"PDF listo",err:"No se pudo guardar",open:"Abre esta página en un navegador para descargar",foot:"Rastral · gratis y sin anuncios · by ancho"},
-ca:{dist:"Repartir",byN:"Per nombre",byG:"Per separació",sgap:"Separació entre pentagrames",ord:"a",zone:"Zona lliure",blank:"En blanc",box:"Requadre",grid:"Quadrícula",dots:"Punts",lines:"Línies",fpos:"Posició",top:"A dalt",bottom:"A baix",all:"Tot el full",fpct:"Mida de la zona",fgrid:"Separació",draw:"Dibuix + pauta",tag:"Paper pautat gratuït per imprimir. Sense anuncis, sense registre.",dl:"Baixa el PDF",tip:"Imprimeix a «mida real» o al 100 %, sense ajustar a la pàgina.",pre:"Models ràpids",std:"Estàndard 12",kids:"Iniciació",ex:"Exercicis",piano:"Piano",vp:"Veu i piano",gtr:"Guitarra + TAB",land:"Apaïsada",sheet:"Full",size:"Mida",orient:"Orientació",p:"Vertical",l:"Horitzontal",pages:"Pàgines",duplex:"Doble cara (enquadernació alterna)",margin:"Marge",gutter:"Marge d'enquadernació",staves:"Pentagrames",type:"Tipus",solo:"Pentagrama solt",satb:"Cor SATB",tab:"Només tabulatura",perc:"Percussió (1 línia)",custom:"Sistema personalitzat",nst:"Pentagrames per sistema",cntS:"Pentagrames per columna",cntY:"Sistemes per columna",ssize:"Alçada del pentagrama",thick:"Gruix de les línies",inner:"Separació dins del sistema",cols:"Columnes",colgap:"Espai entre columnes",more:"Detalls",clef:"Clau",none:"Sense",on:"Amb clau",G:"Sol",F:"Fa",C:"Do",meas:"Compassos per pentagrama",num:"Numerar (exercicis)",header:"Capçalera amb nom i data",title:"Títol (opcional)",hall:"A totes les pàgines",pnum:"Número de pàgina",ink:"Color",k:"Negre",g:"Gris",lg:"Gris clar",b:"Blau",name:"Nom",date:"Data",sysW:"sistemes",gap:"Espai entre pentagrames",fits:"Només n'hi caben {n}",moreP:"+ {n} pàgines iguals",sz:["petit","normal","gran","molt gran"],ok:"PDF a punt",err:"No s'ha pogut desar",open:"Obre aquesta pàgina en un navegador per baixar-la",foot:"Rastral · gratuït i sense anuncis · by ancho"},
-eu:{dist:"Banatu",byN:"Kopuruaren arabera",byG:"Tartearen arabera",sgap:"Pentagramen arteko tartea",ord:".",zone:"Gune librea",blank:"Zuria",box:"Laukia",grid:"Koadrikula",dots:"Puntuak",lines:"Lerroak",fpos:"Kokapena",top:"Goian",bottom:"Behean",all:"Orri osoa",fpct:"Gunearen tamaina",fgrid:"Tartea",draw:"Marrazkia + pentagrama",tag:"Pentagrama-papera doan, inprimatzeko. Iragarkirik eta erregistrorik gabe.",dl:"Deskargatu PDFa",tip:"Inprimatu «benetako tamainan» edo % 100ean, orrialdera doitu gabe.",pre:"Eredu azkarrak",std:"Estandarra 12",kids:"Hasiberriak",ex:"Ariketak",piano:"Pianoa",vp:"Ahotsa eta pianoa",gtr:"Gitarra + TAB",land:"Horizontala",sheet:"Orria",size:"Tamaina",orient:"Orientazioa",p:"Bertikala",l:"Horizontala",pages:"Orrialdeak",duplex:"Bi aldeetatik (koadernatze txandakatua)",margin:"Marjina",gutter:"Koadernatze-marjina",staves:"Pentagramak",type:"Mota",solo:"Pentagrama soltea",satb:"SATB abesbatza",tab:"Tablatura soilik",perc:"Perkusioa (lerro 1)",custom:"Sistema pertsonalizatua",nst:"Pentagramak sistemako",cntS:"Pentagramak zutabeko",cntY:"Sistemak zutabeko",ssize:"Pentagramaren altuera",thick:"Lerroen lodiera",inner:"Tartea sistemaren barruan",cols:"Zutabeak",colgap:"Zutabeen arteko tartea",more:"Xehetasunak",clef:"Gakoa",none:"Gabe",on:"Gakoarekin",G:"Sol",F:"Fa",C:"Do",meas:"Konpasak pentagramako",num:"Zenbakitu (ariketak)",header:"Goiburua izen eta datarekin",title:"Izenburua (aukerakoa)",hall:"Orrialde guztietan",pnum:"Orrialde-zenbakia",ink:"Kolorea",k:"Beltza",g:"Grisa",lg:"Gris argia",b:"Urdina",name:"Izena",date:"Data",sysW:"sistema",gap:"Pentagramen arteko tartea",fits:"{n} bakarrik sartzen dira",moreP:"+ {n} orrialde berdin",sz:["txikia","normala","handia","oso handia"],ok:"PDFa prest",err:"Ezin izan da gorde",open:"Ireki orri hau nabigatzaile batean deskargatzeko",foot:"Rastral · doan eta iragarkirik gabe · by ancho"}};
+gl:{fmts:"Outros formatos",odt:"Texto editable (ODT)",mxl:"Partitura (MusicXML)",hodt:"Para LibreOffice, Word ou Google Docs. Cada pentagrama é unha imaxe e podes escribir entre eles.",hmxl:"Para MuseScore e outros editores: pentagramas baleiros cos mesmos compases e sistemas por páxina.",busy:"Preparando…",needWeb:"Este formato descárgase dende a web publicada de Ra5tral",dist:"Repartir",byN:"Por número",byG:"Por separación",sgap:"Separación entre pentagramas",ord:"ª",zone:"Zona libre",blank:"Branco",box:"Recadro",grid:"Cuadrícula",dots:"Puntos",lines:"Liñas",fpos:"Posición",top:"Arriba",bottom:"Abaixo",all:"Toda a folla",fpct:"Tamaño da zona",fgrid:"Separación",draw:"Debuxo + pauta",tag:"Papel pautado gratis para imprimir. Sen anuncios, sen rexistro.",dl:"Descargar PDF",tip:"Imprime a «tamaño real» ou ao 100 %, sen axustar á páxina.",pre:"Modelos rápidos",std:"Estándar 12",kids:"Iniciación",ex:"Exercicios",piano:"Piano",vp:"Voz e piano",gtr:"Guitarra + TAB",land:"Apaisada",sheet:"Folla",size:"Tamaño",orient:"Orientación",p:"Vertical",l:"Horizontal",pages:"Páxinas",duplex:"Dobre cara (encadernación alterna)",margin:"Marxe",gutter:"Marxe de encadernación",staves:"Pentagramas",type:"Tipo",solo:"Pentagrama solto",satb:"Coro SATB",tab:"Só tablatura",perc:"Percusión (1 liña)",custom:"Sistema personalizado",nst:"Pentagramas por sistema",cntS:"Pentagramas por columna",cntY:"Sistemas por columna",ssize:"Altura do pentagrama",thick:"Grosor das liñas",inner:"Separación dentro do sistema",cols:"Columnas",colgap:"Espazo entre columnas",more:"Detalles",clef:"Clave",none:"Sen",on:"Con clave",G:"Sol",F:"Fa",C:"Do",meas:"Compases por pentagrama",num:"Numerar (exercicios)",header:"Cabeceira con nome e data",title:"Título (opcional)",hall:"En todas as páxinas",pnum:"Número de páxina",ink:"Cor",k:"Negro",g:"Gris",lg:"Gris claro",b:"Azul",name:"Nome",date:"Data",sysW:"sistemas",gap:"Espazo entre pentagramas",fits:"Só caben {n}",moreP:"+ {n} páxinas iguais",sz:["pequeno","normal","grande","moi grande"],ok:"PDF listo",err:"Non se puido gardar",open:"Abre esta páxina nun navegador para descargar",foot:"Rastral · gratis e sen anuncios · by ancho"},
+es:{fmts:"Otros formatos",odt:"Texto editable (ODT)",mxl:"Partitura (MusicXML)",hodt:"Para LibreOffice, Word o Google Docs. Cada pentagrama es una imagen y puedes escribir entre ellos.",hmxl:"Para MuseScore y otros editores: pentagramas vacíos con los mismos compases y sistemas por página.",busy:"Preparando…",needWeb:"Este formato se descarga desde la web publicada de Ra5tral",dist:"Repartir",byN:"Por número",byG:"Por separación",sgap:"Separación entre pentagramas",ord:"ª",zone:"Zona libre",blank:"En blanco",box:"Recuadro",grid:"Cuadrícula",dots:"Puntos",lines:"Líneas",fpos:"Posición",top:"Arriba",bottom:"Abajo",all:"Toda la hoja",fpct:"Tamaño de la zona",fgrid:"Separación",draw:"Dibujo + pauta",tag:"Papel pautado gratis para imprimir. Sin anuncios, sin registro.",dl:"Descargar PDF",tip:"Imprime a «tamaño real» o al 100 %, sin ajustar a la página.",pre:"Modelos rápidos",std:"Estándar 12",kids:"Iniciación",ex:"Ejercicios",piano:"Piano",vp:"Voz y piano",gtr:"Guitarra + TAB",land:"Apaisada",sheet:"Hoja",size:"Tamaño",orient:"Orientación",p:"Vertical",l:"Horizontal",pages:"Páginas",duplex:"Doble cara (encuadernación alterna)",margin:"Margen",gutter:"Margen de encuadernación",staves:"Pentagramas",type:"Tipo",solo:"Pentagrama suelto",satb:"Coro SATB",tab:"Solo tablatura",perc:"Percusión (1 línea)",custom:"Sistema personalizado",nst:"Pentagramas por sistema",cntS:"Pentagramas por columna",cntY:"Sistemas por columna",ssize:"Altura del pentagrama",thick:"Grosor de las líneas",inner:"Separación dentro del sistema",cols:"Columnas",colgap:"Espacio entre columnas",more:"Detalles",clef:"Clave",none:"Sin",on:"Con clave",G:"Sol",F:"Fa",C:"Do",meas:"Compases por pentagrama",num:"Numerar (ejercicios)",header:"Cabecera con nombre y fecha",title:"Título (opcional)",hall:"En todas las páginas",pnum:"Número de página",ink:"Color",k:"Negro",g:"Gris",lg:"Gris claro",b:"Azul",name:"Nombre",date:"Fecha",sysW:"sistemas",gap:"Espacio entre pentagramas",fits:"Solo caben {n}",moreP:"+ {n} páginas iguales",sz:["pequeño","normal","grande","muy grande"],ok:"PDF listo",err:"No se pudo guardar",open:"Abre esta página en un navegador para descargar",foot:"Rastral · gratis y sin anuncios · by ancho"},
+ca:{fmts:"Altres formats",odt:"Text editable (ODT)",mxl:"Partitura (MusicXML)",hodt:"Per a LibreOffice, Word o Google Docs. Cada pentagrama és una imatge i hi pots escriure entre mig.",hmxl:"Per a MuseScore i altres editors: pentagrames buits amb els mateixos compassos i sistemes per pàgina.",busy:"Preparant…",needWeb:"Aquest format es baixa des del web publicat de Ra5tral",dist:"Repartir",byN:"Per nombre",byG:"Per separació",sgap:"Separació entre pentagrames",ord:"a",zone:"Zona lliure",blank:"En blanc",box:"Requadre",grid:"Quadrícula",dots:"Punts",lines:"Línies",fpos:"Posició",top:"A dalt",bottom:"A baix",all:"Tot el full",fpct:"Mida de la zona",fgrid:"Separació",draw:"Dibuix + pauta",tag:"Paper pautat gratuït per imprimir. Sense anuncis, sense registre.",dl:"Baixa el PDF",tip:"Imprimeix a «mida real» o al 100 %, sense ajustar a la pàgina.",pre:"Models ràpids",std:"Estàndard 12",kids:"Iniciació",ex:"Exercicis",piano:"Piano",vp:"Veu i piano",gtr:"Guitarra + TAB",land:"Apaïsada",sheet:"Full",size:"Mida",orient:"Orientació",p:"Vertical",l:"Horitzontal",pages:"Pàgines",duplex:"Doble cara (enquadernació alterna)",margin:"Marge",gutter:"Marge d'enquadernació",staves:"Pentagrames",type:"Tipus",solo:"Pentagrama solt",satb:"Cor SATB",tab:"Només tabulatura",perc:"Percussió (1 línia)",custom:"Sistema personalitzat",nst:"Pentagrames per sistema",cntS:"Pentagrames per columna",cntY:"Sistemes per columna",ssize:"Alçada del pentagrama",thick:"Gruix de les línies",inner:"Separació dins del sistema",cols:"Columnes",colgap:"Espai entre columnes",more:"Detalls",clef:"Clau",none:"Sense",on:"Amb clau",G:"Sol",F:"Fa",C:"Do",meas:"Compassos per pentagrama",num:"Numerar (exercicis)",header:"Capçalera amb nom i data",title:"Títol (opcional)",hall:"A totes les pàgines",pnum:"Número de pàgina",ink:"Color",k:"Negre",g:"Gris",lg:"Gris clar",b:"Blau",name:"Nom",date:"Data",sysW:"sistemes",gap:"Espai entre pentagrames",fits:"Només n'hi caben {n}",moreP:"+ {n} pàgines iguals",sz:["petit","normal","gran","molt gran"],ok:"PDF a punt",err:"No s'ha pogut desar",open:"Obre aquesta pàgina en un navegador per baixar-la",foot:"Rastral · gratuït i sense anuncis · by ancho"},
+eu:{fmts:"Beste formatuak",odt:"Testu editagarria (ODT)",mxl:"Partitura (MusicXML)",hodt:"LibreOffice, Word edo Google Docs-erako. Pentagrama bakoitza irudi bat da eta tartean idatz dezakezu.",hmxl:"MuseScore eta beste editoreetarako: pentagrama hutsak, orrialdeko konpas eta sistema berberekin.",busy:"Prestatzen…",needWeb:"Formatu hau Ra5tral-en webgune argitaratutik deskargatzen da",dist:"Banatu",byN:"Kopuruaren arabera",byG:"Tartearen arabera",sgap:"Pentagramen arteko tartea",ord:".",zone:"Gune librea",blank:"Zuria",box:"Laukia",grid:"Koadrikula",dots:"Puntuak",lines:"Lerroak",fpos:"Kokapena",top:"Goian",bottom:"Behean",all:"Orri osoa",fpct:"Gunearen tamaina",fgrid:"Tartea",draw:"Marrazkia + pentagrama",tag:"Pentagrama-papera doan, inprimatzeko. Iragarkirik eta erregistrorik gabe.",dl:"Deskargatu PDFa",tip:"Inprimatu «benetako tamainan» edo % 100ean, orrialdera doitu gabe.",pre:"Eredu azkarrak",std:"Estandarra 12",kids:"Hasiberriak",ex:"Ariketak",piano:"Pianoa",vp:"Ahotsa eta pianoa",gtr:"Gitarra + TAB",land:"Horizontala",sheet:"Orria",size:"Tamaina",orient:"Orientazioa",p:"Bertikala",l:"Horizontala",pages:"Orrialdeak",duplex:"Bi aldeetatik (koadernatze txandakatua)",margin:"Marjina",gutter:"Koadernatze-marjina",staves:"Pentagramak",type:"Mota",solo:"Pentagrama soltea",satb:"SATB abesbatza",tab:"Tablatura soilik",perc:"Perkusioa (lerro 1)",custom:"Sistema pertsonalizatua",nst:"Pentagramak sistemako",cntS:"Pentagramak zutabeko",cntY:"Sistemak zutabeko",ssize:"Pentagramaren altuera",thick:"Lerroen lodiera",inner:"Tartea sistemaren barruan",cols:"Zutabeak",colgap:"Zutabeen arteko tartea",more:"Xehetasunak",clef:"Gakoa",none:"Gabe",on:"Gakoarekin",G:"Sol",F:"Fa",C:"Do",meas:"Konpasak pentagramako",num:"Zenbakitu (ariketak)",header:"Goiburua izen eta datarekin",title:"Izenburua (aukerakoa)",hall:"Orrialde guztietan",pnum:"Orrialde-zenbakia",ink:"Kolorea",k:"Beltza",g:"Grisa",lg:"Gris argia",b:"Urdina",name:"Izena",date:"Data",sysW:"sistema",gap:"Pentagramen arteko tartea",fits:"{n} bakarrik sartzen dira",moreP:"+ {n} orrialde berdin",sz:["txikia","normala","handia","oso handia"],ok:"PDFa prest",err:"Ezin izan da gorde",open:"Ireki orri hau nabigatzaile batean deskargatzeko",foot:"Rastral · doan eta iragarkirik gabe · by ancho"}};
 const FLAGS={
 gl:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><polygon points="0,0 5.5,0 30,16.3 30,20 24.5,20 0,3.7" fill="#0099d5"/></svg>',
 es:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>',
@@ -154,11 +167,11 @@ function sysDef(){
  }
 }
 function dims(){const[a,b]=PAPER[S.paper]||PAPER.A4;return S.orient==='l'?[b,a]:[a,b]}
-function layout(pi){
+function layout(pi,opt={}){
  const[W,H]=dims(),ink=INK[S.ink]||'#000',it=[],s=S.size/4,lw=S.thick,bw=Math.max(lw*1.4,lw+.05);
  let L=S.margin,R=S.margin,Tp=S.margin,B=S.margin;
  if(S.gutter>0){if(S.duplex&&pi%2===1)R+=S.gutter;else L+=S.gutter}
- const cw0=W-L-R;
+ const cw0=W-L-R,G={L,R,cw0,T0:Tp,B0:B,hdr:false,zone:null};
  const line=(x1,y1,x2,y2,w)=>it.push({t:'l',x1,y1,x2,y2,w});
  const txt=(x,y,sz,s2,a,b)=>it.push({t:'x',x,y,sz,s:s2,a,b});
  if(S.header&&(pi===0||S.hall)){
@@ -167,18 +180,19 @@ function layout(pi){
   const fz=3.6,nl=t('name')+':',dl=t('date')+':',ew=s2=>s2.length*fz*.55+1.5;
   txt(L,y+4,fz,nl,'l');line(L+ew(nl),y+4.6,L+cw0*.64,y+4.6,.2);
   const dx=L+cw0*.69;txt(dx,y+4,fz,dl,'l');line(dx+ew(dl),y+4.6,L+cw0,y+4.6,.2);
-  Tp=y+12;
+  Tp=y+12;G.hdr=true;
  }
  if(S.pnum){txt(W/2,H-B+1,3,(pi+1)+' / '+S.pages,'c');B+=6}
  if(S.fill!=='none'){
-  let za,zb;const full=S.fpos==='all',fh=(H-B-Tp)*S.fpct/100;
+  const z0=it.length;let za,zb;const full=S.fpos==='all',fh=(H-B-Tp)*S.fpct/100;
   if(full){za=Tp;zb=H-B}else if(S.fpos==='top'){za=Tp;zb=Tp+fh;Tp=zb+Math.max(6,2*s+2)}else{za=H-B-fh;zb=H-B;B+=fh+Math.max(6,2*s+2)}
   const g=S.fgrid,zh=zb-za,soft=mix(ink,.5),nx=Math.floor(cw0/g+1e-6),ny=Math.floor(zh/g+1e-6),ox=L+(cw0-nx*g)/2,oy=za+(zh-ny*g)/2;
   if(S.fill==='box'){[[L,za,L+cw0,za],[L,zb,L+cw0,zb],[L,za,L,zb],[L+cw0,za,L+cw0,zb]].forEach(q=>line(...q,lw))}
   else if(S.fill==='grid'){for(let i=0;i<=nx;i++)it.push({t:'l',x1:ox+i*g,y1:oy,x2:ox+i*g,y2:oy+ny*g,w:.15,col:soft});for(let j=0;j<=ny;j++)it.push({t:'l',x1:ox,y1:oy+j*g,x2:ox+nx*g,y2:oy+j*g,w:.15,col:soft})}
   else if(S.fill==='dots'){const r=Math.min(.45,Math.max(.22,g*.05)),dc=mix(ink,.3);for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++)it.push({t:'c',x:ox+i*g,y:oy+j*g,r,col:dc})}
   else if(S.fill==='lines'){for(let y=za+g;y<=zb+1e-6;y+=g)it.push({t:'l',x1:L,y1:y,x2:L+cw0,y2:y,w:.2,col:mix(ink,.35)})}
-  if(full)return{W,H,it,ink,info:{N:0,maxFit:1,gap:0}};
+  G.zone={za,zb,full,i0:z0,i1:it.length,pos:S.fpos};
+  if(full)return{W,H,it,ink,G,info:{N:0,maxFit:1,gap:0}};
  }
  const sd=sysDef(),ts=1.4*s;
  const hk=k=>k===5?4*s:k===6?5*ts:0;
@@ -192,8 +206,8 @@ function layout(pi){
  const cols=S.cols,colW=(cw0-(cols-1)*S.colGap)/cols;
  const anyClef=sd.st.some(o=>o.c);
  const deco=sd.brace?1.3*s+.6*s:sd.bracket?1.5*s:0;
- for(let c=0;c<cols;c++)for(let i=0;i<N;i++){
-  const x=L+c*(colW+S.colGap),y=Tp+i*(Hs+gap),x2=x+colW;
+ Object.assign(G,{Tp,B,ch,colW,Hs,N,gap,deco,s});
+ const sysAt=(c,i,x,y,num)=>{const x2=x+colW;
   const tops=[];let yy=y;sd.st.forEach(o=>{tops.push(yy);yy+=hk(o.k)+ig});
   const ext=j=>{const o=sd.st[j],tp=tops[j];return o.k===1?[tp-s,tp+s]:[tp,tp+hk(o.k)]};
   sd.st.forEach((o,j)=>{const tp=tops[j];
@@ -210,9 +224,11 @@ function layout(pi){
    sd.g.forEach(g=>{const a=ext(g[0])[0],b=ext(g[g.length-1])[1];for(let m=1;m<=S.meas;m++){const bx=sx+(x2-sx)*m/S.meas;line(bx,a,bx,b,bw)}})}
   if(sd.brace){const a=ext(sd.brace[0])[0],b=ext(sd.brace[1])[1],w=Math.max(1.1*s,Math.min(2.2*s,(b-a)*.1));it.push({t:'g',key:'brace',x:x-.35*s-w,y:a,h:b-a,w,fb:{x:x-.35*s-.45*s,w:.45*s}})}
   if(sd.bracket){const a=top-.3*s,b=bot+.3*s,bx=x-.55*s-.55*s;it.push({t:'r',x:bx,y:a,w:.55*s,h:b-a});line(bx,a,bx+1.4*s,a-.8*s,Math.max(lw*2,.3));line(bx,b,bx+1.4*s,b+.8*s,Math.max(lw*2,.3))}
-  if(S.num){const fz=Math.min(5,Math.max(2.6,S.size*.42)),ny=ext(0);txt(x-deco-1.4,(ny[0]+ny[1])/2+fz*.36,fz,(c*N+i+1)+'.','r',1)}
- }
- return{W,H,it,ink,info:{N,maxFit,gap,Hs}};
+  if(num){const fz=Math.min(5,Math.max(2.6,S.size*.42)),ny=ext(0);txt(x-deco-1.4,(ny[0]+ny[1])/2+fz*.36,fz,(c*N+i+1)+'.','r',1)}
+ };
+ if(opt.sys){it.length=0;const pl=deco+1.2,pt=1.6*s,pb=1.8*s;sysAt(0,0,pl,pt,false);return{it,ink,W:pl+colW+.3,H:pt+Hs+pb,pl,pt,G}}
+ for(let c=0;c<cols;c++)for(let i=0;i<N;i++)sysAt(c,i,L+c*(colW+S.colGap),Tp+i*(Hs+gap),S.num);
+ return{W,H,it,ink,G,info:{N,maxFit,gap,Hs}};
 }
 
 /* ---------- renderers ---------- */
@@ -329,15 +345,156 @@ document.addEventListener('input',e=>{const el=e.target;
  else if(el.id==='title'){S.title=el.value;render()}});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.c){S[el.dataset.c]=el.checked;panel();render()}});
 
+/* ---------- exports: ODT, DOCX, MusicXML ---------- */
+const f2=v=>(+v).toFixed(2),tw=mm=>Math.round(mm*56.6929),emu=mm=>Math.round(mm*36000);
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function raster(items,ink,Wmm,Hmm,ox=0,oy=0){
+ const k=Math.min(600/25.4,Math.sqrt(14e6/(Wmm*Hmm)));
+ const c=document.createElement('canvas');c.width=Math.ceil(Wmm*k);c.height=Math.ceil(Hmm*k);
+ const x=c.getContext('2d'),imgs={};
+ for(const e of items)if(e.t==='g'&&!imgs[e.key]){const g=glyph(e.key,ink);if(g){const im=new Image();im.src=g.url;try{await im.decode();imgs[e.key]=im}catch(er){}}}
+ x.lineCap='butt';const X=v=>(v-ox)*k,Y=v=>(v-oy)*k;
+ for(const e of items){
+  if(e.t==='l'){x.strokeStyle=e.col||ink;x.lineWidth=e.w*k;x.beginPath();x.moveTo(X(e.x1),Y(e.y1));x.lineTo(X(e.x2),Y(e.y2));x.stroke()}
+  else if(e.t==='r'){x.fillStyle=ink;x.fillRect(X(e.x),Y(e.y),e.w*k,e.h*k)}
+  else if(e.t==='c'){x.fillStyle=e.col;x.beginPath();x.arc(X(e.x),Y(e.y),e.r*k,0,7);x.fill()}
+  else if(e.t==='x'){x.fillStyle=ink;x.font=(e.b?'bold ':'')+(e.sz*k)+'px Helvetica,Arial,sans-serif';x.textAlign=e.a==='c'?'center':e.a==='r'?'right':'left';x.fillText(e.s,X(e.x),Y(e.y))}
+  else if(e.t==='g'){const g=glyph(e.key,ink),im=imgs[e.key];if(g&&im)x.drawImage(im,X(e.x),Y(e.y),(e.w||e.h*g.ratio)*k,e.h*k);else if(e.fb){x.fillStyle=ink;x.fillRect(X(e.fb.x),Y(e.y),e.fb.w*k,e.h*k)}}
+ }
+ const b=await new Promise(r=>c.toBlob(r,'image/png'));return new Uint8Array(await b.arrayBuffer());
+}
+/* one shared model for ODT and DOCX: pages > sections (columns) > blocks */
+async function docModel(){
+ const media={},pages=[],sys=layout(0,{sys:true}),l0=layout(0);
+ media.sys={data:await raster(sys.it,sys.ink,sys.W,sys.H),w:sys.W,h:sys.H};
+ for(let p=0;p<S.pages;p++){
+  const lay=layout(p),G=lay.G,pre=[],mid=[],post=[];
+  if(G.hdr){if(S.title.trim())pre.push({t:'p',txt:S.title.trim(),al:'c',b:1,pt:15.5,after:3});pre.push({t:'nd',after:5})}
+  if(G.zone){const z=G.zone,zh=z.zb-z.za,sep=Math.max(6,2*S.size/4+2);let blk;
+   if(S.fill==='blank')blk={t:'sp',h:zh};
+   else{const key='z'+Math.round(zh*100);if(!media[key])media[key]={data:await raster(lay.it.slice(z.i0,z.i1),lay.ink,G.cw0,zh,G.L,z.za),w:G.cw0,h:zh};blk={t:'img',key,w:G.cw0,h:zh}}
+   if(z.full)pre.push(blk);else if(z.pos==='top'){blk.after=sep-1;pre.push(blk)}else{blk.before=sep-1;post.push(blk)}}
+  if(!(G.zone&&G.zone.full)){
+   const N=G.N,lh=S.num?5:0,ex=lh+sys.H-G.Hs+1.5;
+   const after=Math.max(0,G.Hs+G.gap-sys.H-lh-(N>1?ex/(N-1):0));
+   for(let c=0;c<S.cols;c++)for(let i=0;i<N;i++){const cb=i===0&&c>0?'column':null;
+    if(S.num)mid.push({t:'p',txt:(c*N+i+1)+'.',b:1,pt:10,line:lh,brk:cb});
+    mid.push({t:'img',key:'sys',w:sys.W,h:sys.H,ind:-sys.pl,after:i<N-1?after:0,brk:S.num?null:cb})}
+  }
+  pages.push([{cols:1,blocks:pre},{cols:S.cols,blocks:mid},{cols:1,blocks:post}].filter(x=>x.blocks.length));
+ }
+ const[W,H]=dims();
+ return{W,H,pages,media,L:l0.G.L,R:l0.G.R,T:S.margin,B:S.margin,dup:S.duplex&&S.gutter>0};
+}
+function ndText(cw){const u=n=>'_'.repeat(Math.max(4,n));return t('name')+': '+u(Math.floor(cw*.5/1.96))+'   '+t('date')+': '+u(Math.floor(cw*.22/1.96))}
+function odt(M){
+ const st=new Map(),ps=o=>{const k=JSON.stringify(o);if(!st.has(k))st.set(k,{n:'P'+(st.size+1),o});return st.get(k).n};
+ let body='',fr=0,sn=0;const cw=M.W-M.L-M.R;
+ M.pages.forEach((pg,pi)=>{let first=pi>0;
+  pg.forEach(sc=>{let inner='';
+   sc.blocks.forEach(b=>{let brk=b.brk||null;if(first){brk='page';first=false}
+    if(b.t==='p')inner+=`<text:p text:style-name="${ps({al:b.al,b:b.b,pt:b.pt,after:b.after,line:b.line,brk})}">${xe(b.txt)}</text:p>`;
+    else if(b.t==='nd')inner+=`<text:p text:style-name="${ps({pt:10,after:b.after,brk})}">${xe(ndText(cw))}</text:p>`;
+    else if(b.t==='sp')inner+=`<text:p text:style-name="${ps({pt:1,line:b.h,brk})}"/>`;
+    else inner+=`<text:p text:style-name="${ps({pt:1,ind:b.ind,before:b.before,after:b.after,brk})}"><draw:frame draw:style-name="fr1" draw:name="img${++fr}" text:anchor-type="as-char" svg:width="${f2(b.w)}mm" svg:height="${f2(b.h)}mm" draw:z-index="0"><draw:image xlink:href="Pictures/${b.key}.png" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame></text:p>`;
+   });
+   body+=sc.cols>1?`<text:section text:style-name="Sect" text:name="Seccion${++sn}">${inner}</text:section>`:inner;
+  });
+ });
+ const NS='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.3"';
+ const FF='<office:font-face-decls><style:font-face style:name="Liberation Sans" svg:font-family="\'Liberation Sans\'" style:font-family-generic="swiss"/></office:font-face-decls>';
+ const pst=[...st.values()].map(({n,o})=>`<style:style style:name="${n}" style:family="paragraph"><style:paragraph-properties fo:margin-top="${f2(o.before||0)}mm" fo:margin-bottom="${f2(o.after||0)}mm" fo:margin-left="${f2(o.ind||0)}mm" fo:margin-right="0mm" fo:text-indent="0mm"${o.line?` fo:line-height="${f2(o.line)}mm"`:''}${o.al==='c'?' fo:text-align="center"':''}${o.brk?` fo:break-before="${o.brk}"`:''}/><style:text-properties style:font-name="Liberation Sans" fo:font-size="${o.pt||11}pt"${o.b?' fo:font-weight="bold"':''}/></style:style>`).join('');
+ const content=`<?xml version="1.0" encoding="UTF-8"?><office:document-content ${NS}>${FF}<office:automatic-styles>${pst}<style:style style:name="fr1" style:family="graphic"><style:graphic-properties style:vertical-pos="top" style:vertical-rel="baseline" fo:padding="0mm" fo:border="none"/></style:style><style:style style:name="Sect" style:family="section"><style:section-properties text:dont-balance-text-columns="true"><style:columns fo:column-count="${S.cols}" fo:column-gap="${f2(S.colGap)}mm"/></style:section-properties></style:style></office:automatic-styles><office:body><office:text>${body}</office:text></office:body></office:document-content>`;
+ const foot=S.pnum?'<style:footer><text:p text:style-name="Pfoot"><text:page-number text:select-page="current">1</text:page-number> / <text:page-count>1</text:page-count></text:p></style:footer>':'';
+ const styles=`<?xml version="1.0" encoding="UTF-8"?><office:document-styles ${NS}>${FF}<office:styles><style:default-style style:family="paragraph"><style:paragraph-properties fo:orphans="0" fo:widows="0"/><style:text-properties style:font-name="Liberation Sans" fo:font-size="11pt"/></style:default-style></office:styles><office:automatic-styles><style:page-layout style:name="pm1"${M.dup?' style:page-usage="mirrored"':''}><style:page-layout-properties fo:page-width="${f2(M.W)}mm" fo:page-height="${f2(M.H)}mm" style:print-orientation="${M.W>M.H?'landscape':'portrait'}" fo:margin-top="${f2(M.T)}mm" fo:margin-bottom="${f2(M.B)}mm" fo:margin-left="${f2(M.L)}mm" fo:margin-right="${f2(M.R)}mm"/>${S.pnum?'<style:footer-style><style:header-footer-properties fo:min-height="4mm" fo:margin-top="2mm"/></style:footer-style>':''}</style:page-layout><style:style style:name="Pfoot" style:family="paragraph"><style:paragraph-properties fo:text-align="center"/><style:text-properties fo:font-size="8.5pt"/></style:style></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1">${foot}</style:master-page></office:master-styles></office:document-styles>`;
+ const z=new JSZip();z.file('mimetype','application/vnd.oasis.opendocument.text',{compression:'STORE'});
+ const keys=Object.keys(M.media);
+ z.file('META-INF/manifest.xml',`<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3"><manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>${keys.map(k=>`<manifest:file-entry manifest:full-path="Pictures/${k}.png" manifest:media-type="image/png"/>`).join('')}</manifest:manifest>`);
+ z.file('content.xml',content);z.file('styles.xml',styles);keys.forEach(k=>z.file(`Pictures/${k}.png`,M.media[k].data));
+ return z.generateAsync({type:'blob',mimeType:'application/vnd.oasis.opendocument.text',compression:'DEFLATE'});
+}
+function docx(M){
+ const keys=Object.keys(M.media),rid=k=>'rIdI'+keys.indexOf(k);let n=0,body='';const cw=M.W-M.L-M.R;
+ const run=(txt,b,pt)=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${b?'<w:b/>':''}<w:sz w:val="${Math.round(pt*2)}"/></w:rPr><w:t xml:space="preserve">${xe(txt)}</w:t></w:r>`;
+ const ppr=(o,sect)=>`<w:pPr><w:spacing w:before="${tw(o.before||0)}" w:after="${tw(o.after||0)}" ${o.line?`w:line="${tw(o.line)}" w:lineRule="exact"`:'w:line="240" w:lineRule="auto"'}/>${o.ind?`<w:ind w:left="${tw(o.ind)}"/>`:''}${o.al==='c'?'<w:jc w:val="center"/>':''}<w:rPr><w:sz w:val="2"/></w:rPr>${sect||''}</w:pPr>`;
+ const sectPr=(cols,type)=>`<w:sectPr>${S.pnum?'<w:footerReference w:type="default" r:id="rIdF"/>':''}${type?`<w:type w:val="${type}"/>`:''}<w:pgSz w:w="${tw(M.W)}" w:h="${tw(M.H)}"${M.W>M.H?' w:orient="landscape"':''}/><w:pgMar w:top="${tw(M.T)}" w:right="${tw(M.R)}" w:bottom="${tw(M.B+(S.pnum?6:0))}" w:left="${tw(M.L)}" w:header="0" w:footer="${tw(Math.max(4,M.B-2))}" w:gutter="0"/><w:cols w:num="${cols}" w:space="${tw(S.colGap)}"/></w:sectPr>`;
+ const secs=[];M.pages.forEach((pg,pi)=>pg.forEach((sc,si)=>secs.push({...sc,type:secs.length===0?null:si===0?'nextPage':'continuous'})));
+ secs.forEach((sc,si)=>{const last=si===secs.length-1;
+  sc.blocks.forEach((b,bi)=>{const end=bi===sc.blocks.length-1&&!last?sectPr(sc.cols,sc.type):'';
+   const br=b.brk==='column'?'<w:r><w:br w:type="column"/></w:r>':'';
+   if(b.t==='p')body+=`<w:p>${ppr(b,end)}${br}${run(b.txt,b.b,b.pt)}</w:p>`;
+   else if(b.t==='nd')body+=`<w:p>${ppr(b,end)}${br}${run(ndText(cw),0,10)}</w:p>`;
+   else if(b.t==='sp')body+=`<w:p>${ppr({line:b.h},end)}${br}</w:p>`;
+   else{const id=++n,cx=emu(b.w),cy=emu(b.h);body+=`<w:p>${ppr(b,end)}${br}<w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Pentagrama ${id}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="${b.key}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid(b.key)}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}
+  });
+ });
+ const ls=secs[secs.length-1]||{cols:1,type:null};
+ const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}${sectPr(ls.cols,ls.type)}</w:body></w:document>`;
+ const RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+ const rels=keys.map(k=>`<Relationship Id="${rid(k)}" Type="${RT}image" Target="media/${k}.png"/>`).join('')+(S.pnum?`<Relationship Id="rIdF" Type="${RT}footer" Target="footer1.xml"/>`:'')+(M.dup?`<Relationship Id="rIdS" Type="${RT}settings" Target="settings.xml"/>`:'');
+ const fld=c=>`<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> ${c} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>`;
+ const z=new JSZip();
+ z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>${S.pnum?'<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>':''}${M.dup?'<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>':''}</Types>`);
+ z.file('_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}officeDocument" Target="word/document.xml"/></Relationships>`);
+ z.file('word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`);
+ z.file('word/document.xml',doc);
+ if(S.pnum)z.file('word/footer1.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${W}><w:p><w:pPr><w:jc w:val="center"/><w:rPr><w:sz w:val="17"/></w:rPr></w:pPr>${fld('PAGE')}<w:r><w:t xml:space="preserve"> / </w:t></w:r>${fld('NUMPAGES')}</w:p></w:ftr>`);
+ if(M.dup)z.file('word/settings.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings ${W}><w:mirrorMargins/></w:settings>`);
+ keys.forEach(k=>z.file(`word/media/${k}.png`,M.media[k].data));
+ return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',compression:'DEFLATE'});
+}
+function musicxml(){
+ const lay=layout(0),N=Math.max(1,(lay.info&&lay.info.N)||1),mpl=Math.max(1,S.meas||1),tot=S.pages*N*mpl,on=S.clef!=='none',[W,H]=dims();
+ const C=(sign,line,oct)=>({sign,line,oct}),u=S.clef==='F'?C('F',4):S.clef[0]==='C'?C('C',+(S.clef[1]||3)):C('G',2),P=[];
+ switch(S.type){
+  case'piano':P.push({n:'Piano',st:[{c:C('G',2)},{c:C('F',4)}]});break;
+  case'vp':P.push({n:'Voz',st:[{c:C('G',2)}]},{n:'Piano',st:[{c:C('G',2)},{c:C('F',4)}]});break;
+  case'satb':['Soprano','Alto','Tenor','Baixo'].forEach((n,i)=>P.push({n,st:[{c:i===2?C('G',2,-1):i===3?C('F',4):C('G',2)}]}));break;
+  case'gtr':P.push({n:'Guitarra',st:[{c:C('G',2,-1)}]},{n:'Guitarra TAB',st:[{c:C('TAB',5),tab:1}]});break;
+  case'tab':P.push({n:'Tablatura',st:[{c:C('TAB',5),tab:1}]});break;
+  case'perc':P.push({n:'Percusión',st:[{c:C('percussion'),one:1}]});break;
+  case'custom':for(let i=0;i<S.nst;i++)P.push({n:'Pentagrama '+(i+1),st:[{c:u}]});break;
+  default:P.push({n:'Pentagrama',st:[{c:u}]});
+ }
+ const tn=mm=>Math.round(mm/S.size*40),grp=S.type==='satb'||S.type==='custom';
+ const G=lay.G,gap=lay.info.N>1?lay.info.gap:S.size*2;
+ let x=`<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"><identification><encoding><software>Ra5tral</software></encoding></identification><defaults><scaling><millimeters>${S.size}</millimeters><tenths>40</tenths></scaling><page-layout><page-height>${tn(H)}</page-height><page-width>${tn(W)}</page-width><page-margins type="both"><left-margin>${tn(G.L)}</left-margin><right-margin>${tn(G.R)}</right-margin><top-margin>${tn(G.T0)}</top-margin><bottom-margin>${tn(S.margin)}</bottom-margin></page-margins></page-layout><system-layout><system-margins><left-margin>0</left-margin><right-margin>0</right-margin></system-margins><system-distance>${tn(Math.max(gap,S.size))}</system-distance><top-system-distance>${tn(S.size*.8)}</top-system-distance></system-layout><staff-layout><staff-distance>${tn(S.inner*S.size)}</staff-distance></staff-layout></defaults><part-list>`;
+ if(grp)x+='<part-group type="start" number="1"><group-symbol>bracket</group-symbol><group-barline>no</group-barline></part-group>';
+ P.forEach((p,i)=>x+=`<score-part id="P${i+1}"><part-name print-object="no">${xe(p.n)}</part-name></score-part>`);
+ if(grp)x+='<part-group type="stop" number="1"/>';
+ x+='</part-list>';
+ const TUN=[['E',2],['A',2],['D',3],['G',3],['B',3],['E',4]];
+ P.forEach((p,pi)=>{x+=`<part id="P${pi+1}">`;const ns=p.st.length;
+  for(let m=1;m<=tot;m++){x+=`<measure number="${m}">`;const nl=(m-1)%mpl===0,li=Math.floor((m-1)/mpl);
+   if(m>1&&nl)x+=li%N===0?'<print new-page="yes"/>':'<print new-system="yes"/>';
+   if(m===1){x+=`<attributes><divisions>1</divisions><key print-object="no"><fifths>0</fifths></key><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time>${ns>1?`<staves>${ns}</staves>`:''}`;
+    p.st.forEach((s2,k)=>{const c=s2.c,num=ns>1?` number="${k+1}"`:'';x+=`<clef${num}${on?'':' print-object="no"'}><sign>${c.sign}</sign>${c.line?`<line>${c.line}</line>`:''}${c.oct?`<clef-octave-change>${c.oct}</clef-octave-change>`:''}</clef>`});
+    p.st.forEach((s2,k)=>{const num=ns>1?` number="${k+1}"`:'';if(s2.tab)x+=`<staff-details${num}><staff-lines>6</staff-lines>${TUN.map((q,i)=>`<staff-tuning line="${i+1}"><tuning-step>${q[0]}</tuning-step><tuning-octave>${q[1]}</tuning-octave></staff-tuning>`).join('')}</staff-details>`;else if(s2.one)x+=`<staff-details${num}><staff-lines>1</staff-lines></staff-details>`});
+    x+='</attributes>'}
+   p.st.forEach((s2,k)=>{if(k)x+='<backup><duration>4</duration></backup>';x+=`<note print-object="no"><rest measure="yes"/><duration>4</duration><voice>${k*4+1}</voice>${ns>1?`<staff>${k+1}</staff>`:''}</note>`});
+   if(m===tot)x+='<barline location="right"><bar-style>light-heavy</bar-style></barline>';
+   x+='</measure>'}
+  x+='</part>'});
+ return new Blob([x+'</score-partwise>'],{type:'application/vnd.recordare.musicxml+xml'});
+}
 let DL=null;
 try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
 let tt;function toast(m){const x=$('toast');x.textContent=m;x.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>x.classList.remove('on'),2600)}
-$('dl').addEventListener('click',async()=>{
- if(!window.jspdf){toast(t('err'));return}
- const blob=pdf(),[W,H]=dims(),name=`pentagramas-${S.paper}-${S.type}-${S.pages}.pdf`;
- if(DL){try{await DL.save({filename:name,data:blob});toast(t('ok'))}catch(err){if(err&&err.code==='declined')return;toast(err&&err.code==='host_unavailable'?t('open'):t('err'))}return}
+async function saveFile(name,blob){
+ if(DL){try{await DL.save({filename:name,data:blob});toast(t('ok'))}catch(err){const c=err&&err.code;if(c==='declined')return;toast(c==='rejected_extension'||c==='extension_not_enabled'?t('needWeb'):c==='host_unavailable'?t('open'):t('err'))}return}
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(t('ok'));
-});
+}
+const fname=ext=>`pentagramas-${S.paper}-${S.type}-${S.pages}.${ext}`;
+$('dl').addEventListener('click',async()=>{if(!window.jspdf){toast(t('err'));return}await saveFile(fname('pdf'),pdf())});
+let busy=false;
+$('more').addEventListener('click',e=>{e.stopPropagation();$('fm').classList.toggle('open')});
+document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();$('fm').classList.remove('open');if(busy)return;const k=b.dataset.x;
+ if(k!=='mxl'&&!window.JSZip){toast(t('err'));return}
+ busy=true;toast(t('busy'));
+ try{if(k==='mxl')await saveFile(fname('musicxml'),musicxml());else{const M=await docModel();await saveFile(fname(k),k==='odt'?await odt(M):await docx(M))}}catch(er){console.error(er);toast(t('err'))}
+ busy=false}));
+document.addEventListener('click',()=>$('fm').classList.remove('open'));
 
 all();
 const fl=()=>{fontsReady=true;for(const k in GC)delete GC[k];render()};

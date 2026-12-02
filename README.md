@@ -16,7 +16,13 @@ Un **rastral** é a pluma de cinco puntas coa que antigamente se trazaban á man
 
 ## Como se usa
 
-Abre `index.html` nun navegador, axusta a folla e preme **Descargar PDF**. Para que as medidas saian exactas, imprime a «tamaño real» ou ao 100 %.
+Abre `index.html` nun navegador, axusta a folla e preme **Descargar PDF**.
+
+En **Outros formatos** tamén podes descargar:
+
+- **Texto editable (ODT)** para LibreOffice, Word ou Google Docs: mesma páxina, marxes e columnas; cada pentagrama é unha imaxe e podes escribir enunciados entre eles (exames, fichas…).
+- **Word (DOCX)**, igual ca o anterior.
+- **Partitura (MusicXML)** para MuseScore, Dorico, Sibelius ou Finale: pentagramas baleiros coas mesmas claves, compases por liña, sistemas por páxina e tamaño. Para que as medidas saian exactas, imprime a «tamaño real» ou ao 100 %.
 
 Todo funciona no navegador: non hai servidor nin rexistro, e non se garda nada fóra do teu equipo.
 
